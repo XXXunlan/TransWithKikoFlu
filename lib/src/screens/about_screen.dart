@@ -19,7 +19,7 @@ class AboutScreen extends ConsumerStatefulWidget {
 
 class _AboutScreenState extends ConsumerState<AboutScreen> {
   static final Uri _repoUri =
-      Uri.parse('https://github.com/Meteor-Sage/Kikoeru-Flutter');
+      Uri.parse('https://github.com/XXXunlan/TransWithKikoFlu');
   late final Future<_AboutData> _aboutFuture;
 
   @override
@@ -114,6 +114,34 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              SettingsSectionCard(
+                child: SettingsListTile(
+                  icon: Icons.source_outlined,
+                  iconColor: primaryColor,
+                  title: 'TransWithKikoFlu',
+                  subtitle: 'KikoFlu fork · 2027-01-01 · iOS',
+                  trailing: const Icon(Icons.open_in_new),
+                  onTap: () => _openUrl(
+                    '$_repoUri/tree/${const String.fromEnvironment("SOURCE_COMMIT", defaultValue: "main")}',
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SettingsSectionCard(
+                child: SettingsListTile(
+                  icon: Icons.description_outlined,
+                  iconColor: primaryColor,
+                  title: MaterialLocalizations.of(context).licensesPageTitle,
+                  subtitle: 'Flutter · whisper.cpp · ASMR Segmenter · ChickenRice',
+                  trailing: const Icon(Icons.arrow_forward_ios),
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: 'TransWithKikoFlu',
+                    applicationVersion: versionLabel,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               // Update check card - shown at top if update available
               if (updateInfo != null && updateInfo.hasNewVersion)
                 SettingsSectionCard(
@@ -173,7 +201,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   icon: Icons.person_outline,
                   iconColor: primaryColor,
                   title: S.of(context).author,
-                  subtitle: 'Meteor-Sage',
+                  subtitle: 'TransWithKikoFlu · XXXunlan\nKikoFlu · Meteor-Sage / pa-jesusf',
                 ),
               ),
               const SizedBox(height: 16),
@@ -193,7 +221,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   icon: Icons.gavel_outlined,
                   iconColor: primaryColor,
                   title: S.of(context).openSourceLicense,
-                  subtitle: 'LICENSE',
+                  subtitle: 'GPL-3.0 · TransWithKikoFlu',
                   trailing: const Icon(Icons.arrow_forward_ios),
                   onTap: () => _showLicenseDialog(data.license),
                 ),

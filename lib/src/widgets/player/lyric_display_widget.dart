@@ -16,7 +16,7 @@ class LyricDisplay extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final currentLyric = ref.watch(currentLyricTextProvider);
-    final lyricState = ref.watch(lyricControllerProvider);
+    final lyricState = ref.watch(playbackLyricsProvider);
     final lyricSettings = ref.watch(playerLyricSettingsProvider);
 
     // 如果有字幕，显示字幕
@@ -201,7 +201,7 @@ class _FullLyricDisplayState extends ConsumerState<FullLyricDisplay> {
         curve: Curves.easeOut,
       );
     } else if (force && mounted) {
-      final lyricState = ref.read(lyricControllerProvider);
+      final lyricState = ref.read(playbackLyricsProvider);
       final targetOffset =
           _calculateOffsetToIndex(index, lyricState.lyrics, context);
       final maxScroll = _scrollController.position.maxScrollExtent;
@@ -224,7 +224,7 @@ class _FullLyricDisplayState extends ConsumerState<FullLyricDisplay> {
   }
 
   void _onLyricTap(int index) {
-    final lyricState = ref.read(lyricControllerProvider);
+    final lyricState = ref.read(playbackLyricsProvider);
     final displayLyrics = lyricState.displayLyrics;
     if (index >= 0 && index < displayLyrics.length) {
       final targetTime = displayLyrics[index].startTime;
@@ -248,7 +248,7 @@ class _FullLyricDisplayState extends ConsumerState<FullLyricDisplay> {
 
   @override
   Widget build(BuildContext context) {
-    final lyricState = ref.watch(lyricControllerProvider);
+    final lyricState = ref.watch(playbackLyricsProvider);
     final position = ref.watch(positionProvider);
     final lyricSettings = ref.watch(playerLyricSettingsProvider);
 

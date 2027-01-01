@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/work.dart';
+import '../rice/panel.dart';
 import '../providers/audio_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/lyric_provider.dart';
@@ -288,9 +289,10 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
         ),
       ),
       actions: [
+        if (Platform.isIOS) const RiceButton(),
         Consumer(
           builder: (context, ref, child) {
-            final lyricState = ref.watch(lyricControllerProvider);
+            final lyricState = ref.watch(playbackLyricsProvider);
             if (lyricState.lyrics.isEmpty || lyricState.isLoading) {
               return const SizedBox.shrink();
             }
@@ -303,7 +305,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                   onPressed: _enterLyricFullscreen,
                   tooltip: S.of(context).fullscreenLyrics,
                 ),
-                _buildLyricTranslateAppBarButton(context),
+                if (identical(lyricState, ref.watch(lyricControllerProvider)))
+                  _buildLyricTranslateAppBarButton(context),
               ],
             );
           },
@@ -366,7 +369,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                     Flexible(
                       child: Consumer(
                         builder: (context, ref, child) {
-                          final lyricState = ref.watch(lyricControllerProvider);
+                          final lyricState = ref.watch(playbackLyricsProvider);
                           final hasLyrics = lyricState.lyrics.isNotEmpty;
 
                           return PlayerCoverWidget(
@@ -386,7 +389,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                     const SizedBox(height: 16),
                     Consumer(
                       builder: (context, ref, child) {
-                        final lyricState = ref.watch(lyricControllerProvider);
+                        final lyricState = ref.watch(playbackLyricsProvider);
                         final hasLyrics = lyricState.lyrics.isNotEmpty;
 
                         return GestureDetector(
@@ -645,7 +648,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
               flex: 3,
               child: Consumer(
                 builder: (context, ref, child) {
-                  final lyricState = ref.watch(lyricControllerProvider);
+                  final lyricState = ref.watch(playbackLyricsProvider);
                   final hasLyrics = lyricState.lyrics.isNotEmpty;
 
                   if (!hasLyrics) {
@@ -841,7 +844,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
   Widget _buildLyricTranslateAppBarButton(BuildContext context) {
     return Consumer(
       builder: (context, ref, child) {
-        final lyricState = ref.watch(lyricControllerProvider);
+        final lyricState = ref.watch(playbackLyricsProvider);
 
         if (lyricState.lyrics.isEmpty || lyricState.isLoading) {
           return const SizedBox.shrink();
@@ -968,7 +971,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
       right: 0,
       child: Consumer(
         builder: (context, ref, child) {
-          final lyricState = ref.watch(lyricControllerProvider);
+          final lyricState = ref.watch(playbackLyricsProvider);
           if (lyricState.lyrics.isEmpty) {
             return const SizedBox.shrink();
           }

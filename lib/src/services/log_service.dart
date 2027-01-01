@@ -217,7 +217,7 @@ class LogService {
 
   String exportAsText() {
     final buffer = StringBuffer();
-    buffer.writeln('=== KikoFlu Logs ===');
+    buffer.writeln('=== TransWithKikoFlu Logs ===');
     buffer.writeln('Exported: ${DateTime.now().toIso8601String()}');
     buffer.writeln(
         'Platform: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}');

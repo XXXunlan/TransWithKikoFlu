@@ -118,3 +118,14 @@ logs
 
 # FVM Version Cache
 .fvm/
+# Local transcription assets
+/ios/Runner/Rice/whisper.framework/
+/ios/Runner/Rice/Speech.dat
+/ChickenRice*
+/model-cache/
+*.safetensors
+*.ipa
+*.lrc
+*.mobileprovision
+*.p12
+*.p8

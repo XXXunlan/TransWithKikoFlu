@@ -247,12 +247,18 @@ class _PrivacyModeSettingsScreenState
                     ],
                   ),
                   const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.asset(
-                      'assets/icons/privacy_protection_sample.png',
-                      fit: BoxFit.contain,
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.headphones),
+                    title: Text(
+                      settings.enabled && settings.maskTitle
+                          ? settings.customTitle
+                          : 'Track 01',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
+                    subtitle: const LinearProgressIndicator(value: 0.3),
+                    trailing: const Icon(Icons.pause_circle_outline),
                   ),
                 ],
               ),

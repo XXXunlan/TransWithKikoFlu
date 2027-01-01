@@ -16,6 +16,7 @@ import CoreHaptics
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
     let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
+    TWKFRegister(controller)
     floatingLyricManager = FloatingLyricManager(controller: controller)
     audioHapticsBridge = AudioHapticsBridge(controller: controller)
 

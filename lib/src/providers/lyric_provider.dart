@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'package:path/path.dart' as path;
 
 import '../models/lyric.dart';
+import '../rice/controller.dart';
 import '../models/audio_track.dart';
 import '../services/cache_service.dart';
 import '../services/download_service.dart';
@@ -1291,8 +1292,21 @@ final lyricAutoLoaderProvider = Provider<void>((ref) {
 });
 
 // 当前字幕文本 Provider（根据播放位置）
+final playbackLyricsProvider = Provider<LyricState>((ref) {
+  final original = ref.watch(lyricControllerProvider);
+  if (!Platform.isIOS) return original;
+  final rice = ref.watch(riceProvider);
+  final track = ref.watch(currentTrackProvider).valueOrNull;
+  if (!rice.visibleFor(track)) return original;
+  return LyricState(
+    lyrics: rice.timeline.lines,
+    timelineOffset: original.timelineOffset,
+    isAILyric: true,
+  );
+});
+
 final currentLyricTextProvider = Provider<String?>((ref) {
-  final lyricState = ref.watch(lyricControllerProvider);
+  final lyricState = ref.watch(playbackLyricsProvider);
   final position = ref.watch(positionProvider);
 
   if (lyricState.lyrics.isEmpty) return null;

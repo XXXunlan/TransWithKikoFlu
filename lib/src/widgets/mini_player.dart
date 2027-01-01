@@ -129,7 +129,7 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
           child: Consumer(
             builder: (context, ref, child) {
               final currentLyric = ref.watch(currentLyricTextProvider);
-              final lyricState = ref.watch(lyricControllerProvider);
+              final lyricState = ref.watch(playbackLyricsProvider);
               final hasLyrics = lyricState.lyrics.isNotEmpty;
               final shouldShowLyric =
                   isPlaying && hasLyrics && currentLyric != null;
@@ -215,7 +215,7 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                               final currentLyric =
                                   ref.watch(currentLyricTextProvider);
                               final lyricState =
-                                  ref.watch(lyricControllerProvider);
+                                  ref.watch(playbackLyricsProvider);
                               final lyricSettings =
                                   ref.watch(playerLyricSettingsProvider);
                               final hasLyrics = lyricState.lyrics.isNotEmpty;

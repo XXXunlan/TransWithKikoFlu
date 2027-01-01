@@ -1,142 +1,44 @@
-<div align="center">
-  <img src="assets/icons/app_icon_opaque.png" alt="KikoFlu" width="120" height="120">
+# TransWithKikoFlu
 
-  # KikoFlu
+基于 [KikoFlu 3.8.2](https://github.com/pa-jesusf/KikoFlu) 的非官方 iOS 分支。在 iPhone 上把日语音声译成中文字幕，播放时同步显示，完成后保存为 LRC。转译在设备上进行，不会将音频发送到转译服务。
 
-  [English](README_EN.md) | [日本語](README_JA.md) | 简体中文
-  
-  一个跨平台同人音声客户端，支持连接 Kikoeru 自建服务器或在线服务
+## 在 iPhone 上使用
 
-  [![Flutter](https://img.shields.io/badge/Flutter-3.0+-02569B?logo=flutter)](https://flutter.dev)
-  [![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](#)
-  [![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+1. 从 [Actions](https://github.com/XXXunlan/TransWithKikoFlu/actions/workflows/ios.yml) 下载成功构建的 TransWithKikoFlu-iPhone，解压后使用自己的签名或侧载环境安装 IPA。最低系统版本为 iOS 16.4。不同应用标识之间的模型、登录信息和下载内容相互独立。
+2. 打开本地、已下载或完整缓存的音轨，点击播放器右上角的波形按钮。导入匹配的 ChickenRice Q5_0 BIN 或两份配套 ZIP。可以分两次导入 ZIP。使用 LiveContainer 时，若选完文件没有反应，可开启“修复文件导入”。
+3. 选择“边听边译”或“整轨转译并保存 LRC”。前者先预译当前 26 秒片段，再自动播放。拖动后，程序处理完手头片段就会优先翻译新位置，最后补齐前面的空缺。
+4. 收起面板查看同步字幕，点击封面展开。切换“在播放器显示中文”可查看原字幕。切歌会停止旧任务，停止后可以导出已译部分。整轨完成后程序会将 LRC 存入字幕库。
 
+请在转译时保持应用处于前台。自动控温会在发热时减少线程或暂停推理。对白过滤默认关闭，开启后可能漏掉耳语。在线浏览和 KikoFlu 原有的网络功能仍需要联网。
 
-</div>
+## 构建
 
-<div align="center">
-  <img src="screenshots/8.png" width="900" alt="KikoFlu 截图">
-</div>
-
-## 特性
-
-### 🎵 媒体播放
-- 后台播放与自动缓存机制
-- 迷你播放器、播放项目与播放进度持久化
-- 倍速播放
-- 单曲循环、列表循环、随机播放
-- 全局音频增益（支持衰减与增强）
-- 音频触感反馈(Beta)：移动端根据声音特征控制设备振动
-- 多媒体支持：音频、视频、文本、图片、PDF 等
-- 支持整个作品或选择性下载，并发下载管理
-- 离线下载搜索与排序
-- 本地导入作品元数据识别
-
-### 📝 字幕系统
-- 自动字幕加载
-- 字幕导入、编辑、调轴
-- 支持 `.vtt`、`.srt`、`.lrc`、`.txt`、`.ass`、`.ssa`、`.sub`、`.idx`、`.sbv`、`.dfxp`、`.ttml`
-- 字幕翻译（播放时实时翻译歌词/台词）
-- 播放器内翻译当前播放字幕，完成后立即显示并保存
-- 歌词/字幕全屏显示
-- 字幕库（SQLite 索引，快速检索）
-- 支持保存目录修改，跨硬盘拷贝
-
-### 🎨 界面
-- 全平台支持（Android / iOS / Windows / macOS / Linux）
-- Material Design 3 设计规范
-- 液态玻璃导航栏与迷你播放器；Apple 系 26+ 平台默认开启，其他平台提供兼容模式
-- 横屏模式支持
-- 明暗主题自适应
-- 标题、文件目录、文本文件翻译
-- 标签自动翻译（中/英/日）
-- 防社死模式
-- 评分系统
-- 推荐作品功能
-
-### 🔍 搜索
-- 高级搜索，支持多标签 / 排除标签
-- 多维度筛选（标签、评分、发售日期等）
-- 完整作品信息展示
-
-### 🌐 国际化
-- 简体中文 / 繁體中文 / English / 日本語 / Русский
-- 多形式、多语言翻译支持
-
-### ⚙️ 设置
-- 多账户支持
-- 自定义服务器地址（[使用指南](https://github.com/pa-jesusf/KikoFlu/wiki/%E4%BD%BF%E7%94%A8%E8%87%AA%E5%BB%BA%E5%90%8E%E7%AB%AF%E6%9C%8D%E5%8A%A1%E5%99%A8)），可测试连接延迟
-- 自定义缓存大小限制与清理策略
-- 主题模式、配色方案自由选择
-- 翻译目标语言可单独设置，LLM 模式支持自定义目标语言
-- 字幕库优先级、音频格式偏好、预加载与音频增益等播放设置
-- 丰富的界面自定义选项
-- 应用内日志系统（支持导出）
-- 更新检查
-
-### 📝 悬浮字幕
-- Android、iOS、Windows、macOS、Linux 均支持悬浮字幕
-- Android 支持锁定 / 解锁与触控穿透，桌面端支持点击穿透
-- iOS 使用系统画中画显示悬浮字幕
-
----
-
-## 下载
-
-前往 [Releases](https://github.com/pa-jesusf/KikoFlu/releases/latest) 下载最新版本。
-
-支持平台：Android（universal / arm64-v8a）、iOS（未签名 IPA）、Windows（安装包 / 便携版）、macOS（DMG）、Linux（x64 / arm64）
-
-### AltStore / SideStore
-
-iOS 用户可通过 AltStore 或 SideStore 添加软件源来安装和更新 KikoFlu：
-
-**源地址：** `https://raw.githubusercontent.com/pa-jesusf/KikoFlu/main/altstore-source.json`
-
----
-
-## 源码构建
-
-### 环境要求
-- Flutter SDK 3.44.1+
-- Dart SDK 3.12.1+
+使用 Xcode 26、Flutter 3.44.7、Python 3.12 和 CocoaPods。生成的框架与对白检测参数保存在本机，首次构建需要联网。详见 [iOS 工作流](.github/workflows/ios.yml)。
 
 ```bash
-git clone https://github.com/pa-jesusf/KikoFlu.git
-cd KikoFlu
+bash tools/prepare_rice.sh
 flutter pub get
+dart --enable-asserts tools/rice_timeline_test.dart
+c++ -std=c++17 tools/rice_window_test.cpp -o /tmp/rice-plan && /tmp/rice-plan
+flutter build ios --release --no-codesign --dart-define=SOURCE_COMMIT="$(git rev-parse HEAD)"
 ```
 
-### 构建命令
+## 准备外部转译模型
 
-| 平台 | 命令 |
-|------|------|
-| Android | `flutter build apk --release --split-per-abi` |
-| Windows | `flutter build windows --release` |
-| macOS | `flutter build macos --release` |
-| Linux | `flutter build linux --release` |
-| iOS | `./build_ios_xcode.sh` |
+没有现成的分卷时，可在电脑上从 [原始模型](https://huggingface.co/chickenrice0721/whisper-large-v2-translate-zh-v0.2-st) 转换。预留约 10 GB 空间。请在仓库外保存模型。已有匹配分卷的用户无需重复转换。
 
----
+```bash
+python3 -m pip install numpy
+python3 tools/convert_rice.py ../model-cache ../rice-f16.bin
+git clone --depth 1 --branch v1.8.3 https://github.com/ggml-org/whisper.cpp ../whisper-rice
+cmake -S ../whisper-rice -B ../rice-engine -DBUILD_SHARED_LIBS=OFF -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF
+cmake --build ../rice-engine --target whisper-quantize -j4
+../rice-engine/bin/whisper-quantize ../rice-f16.bin ../ChickenRice-v2-q5_0.bin q5_0
+shasum -a 256 ../ChickenRice-v2-q5_0.bin
+```
 
-## 相关项目
+导入器只接收与 [既定摘要](ios/Runner/Rice/Licenses/MODEL.txt) 一致的文件。不同平台和编译选项可能影响量化结果。桌面 CTranslate2 模型不能直接导入。
 
-- [Kikoeru](https://github.com/Number178/kikoeru-express) — 自建后端服务器
-- [asmr.one](https://www.asmr.one) — 在线服务
+## 开源许可
 
-## 开源协议
-
-[GPL-3.0 License](LICENSE)
-
-## 联系方式
-
-- **问题反馈**：[Issues](https://github.com/pa-jesusf/KikoFlu/issues)
-- **交流群组**：[Telegram](https://t.me/+PrkiN-pZrXs4ZTU1)
-
----
-
-<div align="center">
-
-  **如果这个项目对你有帮助，请给个 ⭐ Star 支持一下！**
-
-</div>
+本分支沿用 [GPLv3](LICENSE)。[改动、来源和第三方许可](NOTICE.md) 包含各组件的授权及署名。其他平台保留上游工程，新增转译功能目前仅接入 iOS。

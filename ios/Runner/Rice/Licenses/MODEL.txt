@@ -1,0 +1,8 @@
+ChickenRice v0.2-st · GGML Q5_0
+https://huggingface.co/chickenrice0721/whisper-large-v2-translate-zh-v0.2-st
+Revision cc6f01704d188c6ed2d1ab84b83734f964c9a45a
+Derivative of openai/whisper-large-v2, fine-tuned by chickenrice0721.
+Changes: format conversion BF16 to GGML F16, quantization Q5_0 with whisper.cpp 1.8.3.
+Apache License 2.0. See ChickenRice.txt, whisper.txt and whisper.cpp.txt.
+SHA-256 55b4cd1815b1ce09b15cc3103ffbf63c477b55bf4f96f1069ea2b5627529c23d
+解压后在 App 内选择 ChickenRice-v2-q5_0.bin。此模型适用于日语转中文。

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'src/rice/notices.dart';
 import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -254,6 +255,7 @@ void main(List<String> args) async {
 
   // 初始化代理配置，并让所有 HttpClient（API/下载/音频流）走代理
   await ProxyConfig.init();
+  registerTransWithKikoFluLicenses();
   HttpOverrides.global = KikoFluHttpOverrides();
 
   // 初始化日志系统，拦截 print/debugPrint 输出
@@ -536,7 +538,7 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
 
         return MaterialApp(
           scaffoldMessengerKey: rootScaffoldMessengerKey,
-          title: 'Kikoeru',
+          title: 'TransWithKikoFlu',
           debugShowCheckedModeBanner: false,
           localizationsDelegates: S.localizationsDelegates,
           supportedLocales: S.supportedLocales,

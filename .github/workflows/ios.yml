@@ -1,0 +1,58 @@
+name: TransWithKikoFlu iPhone
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'lib/**', 'tools/**', 'pubspec.*', '.github/workflows/ios.yml', 'NOTICE.md']
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.7'
+          channel: stable
+          cache: true
+      - name: Check translation components
+        run: |
+          xcodebuild -version
+          bash tools/prepare_rice.sh
+          flutter pub get
+          dart --enable-asserts tools/rice_timeline_test.dart
+          c++ -std=c++17 tools/rice_window_test.cpp -o /tmp/plan && /tmp/plan
+          dart analyze --no-fatal-warnings lib/src/rice
+      - name: Compile Runner and embed whisper
+        run: |
+          set -eo pipefail
+          flutter build ios --release --no-codesign --dart-define=SOURCE_COMMIT="$GITHUB_SHA" --build-number="${{ github.run_number }}" 2>&1 | tee "$RUNNER_TEMP/build.txt" || { grep -iE 'error:|fatal error|failed|exception' "$RUNNER_TEMP/build.txt" | tail -40; exit 1; }
+          app=build/ios/iphoneos/Runner.app
+          test -s "$app/Frameworks/whisper.framework/whisper"
+          test -s "$app/Speech.dat"
+          test -s "$app/Frameworks/App.framework/App"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist" | grep io.github.xxxunlan.transwithkikoflu
+          /usr/libexec/PlistBuddy -c 'Print CFBundleDisplayName' "$app/Info.plist" | grep -Fx TransWithKikoFlu
+          assets="$app/Frameworks/App.framework/flutter_assets"
+          for path in LICENSE NOTICE.md ios/Runner/Rice/Licenses/*.txt; do
+            cmp "$path" "$assets/$path"
+          done
+          test ! -e "$assets/assets/icons/privacy_protection_sample.png"
+          test -z "$(find "$app" -iname '*.safetensors' -o -iname '*.bin' -size +100M)"
+          mkdir -p build/Payload
+          cp -R "$app" build/Payload/
+          cd build
+          zip -qry "$GITHUB_WORKSPACE/TransWithKikoFlu.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TransWithKikoFlu-iPhone
+          path: TransWithKikoFlu.ipa
+          if-no-files-found: error
+          retention-days: 7
