@@ -50,8 +50,11 @@ jobs:
           cmake --build engine --target whisper-quantize --parallel 4
           python3 tools/convert_rice.py "$RUNNER_TEMP/rice" "$RUNNER_TEMP/f16.bin"
           engine/bin/whisper-quantize "$RUNNER_TEMP/f16.bin" "$MODEL" q5_0
+          sha256sum "$MODEL"
+          stat -c %s "$MODEL"
           test "$(stat -c %s "$MODEL")" = 1080732108
-          digest=$(awk '/^SHA-256: /{print $2}' ios/Runner/Rice/Licenses/MODEL.txt)
+          digest=$(awk '/^SHA-256:?[[:space:]]/{print $2}' ios/Runner/Rice/Licenses/MODEL.txt)
+          [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
           grep -Fq "\"$digest\"" ios/Runner/Rice/Import.hpp
           echo "$digest  $MODEL" > SHA256SUMS.txt
           sha256sum --check --strict SHA256SUMS.txt
