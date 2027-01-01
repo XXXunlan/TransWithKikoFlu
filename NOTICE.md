@@ -6,6 +6,7 @@ TransWithKikoFlu 是 KikoFlu 的独立修改版。原作者与上游贡献者保
 
 - 上游为 [pa-jesusf/KikoFlu 3.8.2](https://github.com/pa-jesusf/KikoFlu/tree/d441c7e8df1b4372b1af2d9d1653fd6221dd82a7)，保留 Meteor-Sage 及其他贡献者的署名。应用图标和登录图标取自同一仓库，按上游随项目提供的许可使用。
 - 2027-01-01，TransWithKikoFlu 贡献者修改了 iOS Runner、播放器、字幕显示、登录页、关于页、资源配置和构建流程，新增本地模型导入、日语转中文、按播放位置调度、温控与 LRC 导出。修改版不打包上游隐私预览截图或第三方标签快照。
+- 2027-01-02，TransWithKikoFlu 贡献者新增独立版与覆盖版打包、自动发布和构建号更新检查。
 - [对应源码及构建脚本](https://github.com/XXXunlan/TransWithKikoFlu) 可免费获取。官方工作流生成的每个安装包在“关于”页链接到构建时的提交。也可从构建记录中的提交下载同版源码。重新分发二进制时请同步提供对应源码、构建脚本、修改声明和许可。
 
 ## 第三方组件

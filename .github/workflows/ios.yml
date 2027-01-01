@@ -1,6 +1,11 @@
 name: TransWithKikoFlu iPhone
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish both IPAs to GitHub Releases (main only)
+        type: boolean
+        default: true
   push:
     branches: [main]
     paths: ['ios/**', 'lib/**', 'tools/**', 'pubspec.*', '.github/workflows/ios.yml', 'NOTICE.md']
@@ -10,6 +15,8 @@ jobs:
   ios:
     runs-on: macos-26
     timeout-minutes: 28
+    outputs:
+      tag: ${{ steps.package.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,10 +37,13 @@ jobs:
           dart --enable-asserts tools/rice_timeline_test.dart
           c++ -std=c++17 tools/rice_window_test.cpp -o /tmp/plan && /tmp/plan
           dart analyze --no-fatal-warnings lib/src/rice
-      - name: Compile Runner and embed whisper
+      - name: Compile, validate and package both bundle IDs
+        id: package
         run: |
-          set -eo pipefail
-          flutter build ios --release --no-codesign --dart-define=SOURCE_COMMIT="$GITHUB_SHA" --build-number="${{ github.run_number }}" 2>&1 | tee "$RUNNER_TEMP/build.txt" || { grep -iE 'error:|fatal error|failed|exception' "$RUNNER_TEMP/build.txt" | tail -40; exit 1; }
+          set -euo pipefail
+          # Keep the numeric build above both the original 3.8.2 and early test builds.
+          build_number=$((100 + GITHUB_RUN_NUMBER))
+          flutter build ios --release --no-codesign --dart-define=SOURCE_COMMIT="$GITHUB_SHA" --build-number="$build_number" 2>&1 | tee "$RUNNER_TEMP/build.txt" || { grep -iE 'error:|fatal error|failed|exception' "$RUNNER_TEMP/build.txt" | tail -40; exit 1; }
           app=build/ios/iphoneos/Runner.app
           test -s "$app/Frameworks/whisper.framework/whisper"
           test -s "$app/Speech.dat"
@@ -46,13 +56,63 @@ jobs:
           done
           test ! -e "$assets/assets/icons/privacy_protection_sample.png"
           test -z "$(find "$app" -iname '*.safetensors' -o -iname '*.bin' -size +100M)"
-          mkdir -p build/Payload
-          cp -R "$app" build/Payload/
-          cd build
-          zip -qry "$GITHUB_WORKSPACE/TransWithKikoFlu.ipa" Payload
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")
+          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          /usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist" | grep -Fx "$build_number"
+          python3 tools/package_ios.py "$app" dist
+          echo "tag=v$version.$build_number" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: TransWithKikoFlu-iPhone
-          path: TransWithKikoFlu.ipa
+          path: |
+            dist/TransWithKikoFlu-Standalone.ipa
+            dist/TransWithKikoFlu-Overwrite.ipa
+            dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 7
+
+  release:
+    needs: ios
+    if: github.repository == 'XXXunlan/TransWithKikoFlu' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    concurrency: ios-release
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: TransWithKikoFlu-iPhone
+          path: dist
+      - name: Publish verified iPhone packages
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.ios.outputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+[.][0-9]+[.][0-9]+[.][0-9]+$ ]]
+          sha256sum --check --strict SHA256SUMS.txt
+          test -s TransWithKikoFlu-Standalone.ipa
+          test -s TransWithKikoFlu-Overwrite.ipa
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists. Keeping existing assets."
+            exit 0
+          fi
+          cat > notes.md <<'NOTES'
+          两份 IPA 功能一致，按安装方式选择一份。均为未签名的 iOS 安装包，最低支持 iOS 16.4。
+
+          | 文件 | 使用场景 | Bundle ID |
+          | --- | --- | --- |
+          | TransWithKikoFlu-Standalone.ipa | 与原版 KikoFlu 并存，或更新之前的独立版 | `io.github.xxxunlan.transwithkikoflu` |
+          | TransWithKikoFlu-Overwrite.ipa | 尝试更新原版 KikoFlu，沿用原版应用标识 | `com.meteor.kikoeruflutter` |
+
+          覆盖前请备份原版数据，保留原应用，在 LiveContainer 中选择替换并沿用原数据容器。若侧载工具改变了应用标识或签名身份，可能无法原位更新。独立版与覆盖版不共享数据。
+
+          请自行导入海南鸡 Q5 模型。打开本地或已下载音轨后，点击右上角的波形按钮开始转译。
+          NOTES
+          echo >> notes.md
+          echo "[对应源码](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA) · [GPLv3 与第三方许可](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/NOTICE.md)" >> notes.md
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "TransWithKikoFlu $TAG" --notes-file notes.md \
+            TransWithKikoFlu-Standalone.ipa TransWithKikoFlu-Overwrite.ipa SHA256SUMS.txt

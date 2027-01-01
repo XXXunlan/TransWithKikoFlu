@@ -9,13 +9,19 @@ class UpdateService {
   static const String _releasePageUrl =
       'https://github.com/XXXunlan/TransWithKikoFlu/releases/latest';
 
-  static const String _keyLastCheckedVersion = 'last_checked_version';
-  static const String _keyLastNotifiedVersion = 'last_notified_version';
-  static const String _keyLastCheckTime = 'last_check_time';
+  static const String _keyLastCheckedVersion = 'twkf_last_checked_version';
+  static const String _keyLastNotifiedVersion = 'twkf_last_notified_version';
+  static const String _keyLastCheckTime = 'twkf_last_check_time';
 
   final Dio _dio;
 
   UpdateService({Dio? dio}) : _dio = dio ?? Dio();
+
+  // GitHub tags append the native build to the base Flutter version.
+  String _installedVersion(PackageInfo info) {
+    final build = int.tryParse(info.buildNumber);
+    return build == null ? info.version : '${info.version}.$build';
+  }
 
   /// Check for updates silently (no user feedback on failure)
   /// Returns update info if a new version is available, null otherwise
@@ -23,7 +29,7 @@ class UpdateService {
     try {
       // Get current version
       final packageInfo = await PackageInfo.fromPlatform();
-      final currentVersion = packageInfo.version;
+      final currentVersion = _installedVersion(packageInfo);
 
       // Check if we should skip the check (recently checked)
       if (!force) {
@@ -34,7 +40,7 @@ class UpdateService {
         if (now - lastCheckTime < 3600000) {
           final lastCheckedVersion = prefs.getString(_keyLastCheckedVersion);
           if (lastCheckedVersion != null &&
-              lastCheckedVersion != currentVersion) {
+              _compareVersions(currentVersion, lastCheckedVersion) < 0) {
             return UpdateInfo(
               latestVersion: lastCheckedVersion,
               currentVersion: currentVersion,
@@ -111,7 +117,7 @@ class UpdateService {
 
       // Get current version
       final packageInfo = await PackageInfo.fromPlatform();
-      final currentVersion = packageInfo.version;
+      final currentVersion = _installedVersion(packageInfo);
 
       // Show red dot if there's a new version and it hasn't been notified
       return _compareVersions(currentVersion, lastCheckedVersion) < 0 &&
