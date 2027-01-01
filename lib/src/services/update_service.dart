@@ -9,18 +9,20 @@ class UpdateService {
   static const String _releasePageUrl =
       'https://github.com/XXXunlan/TransWithKikoFlu/releases/latest';
 
-  static const String _keyLastCheckedVersion = 'twkf_last_checked_version';
-  static const String _keyLastNotifiedVersion = 'twkf_last_notified_version';
-  static const String _keyLastCheckTime = 'twkf_last_check_time';
+  static const String _keyLastCheckedVersion = 'twkf_v4_last_checked_version';
+  static const String _keyLastNotifiedVersion = 'twkf_v4_last_notified_version';
+  static const String _keyLastCheckTime = 'twkf_v4_last_check_time';
 
   final Dio _dio;
 
   UpdateService({Dio? dio}) : _dio = dio ?? Dio();
 
-  // GitHub tags append the native build to the base Flutter version.
+  // GitHub uses v4.0 for the first 4.0.0 build, then v4.0.1, etc.
   String _installedVersion(PackageInfo info) {
-    final build = int.tryParse(info.buildNumber);
-    return build == null ? info.version : '${info.version}.$build';
+    final version = info.version;
+    return version.endsWith('.0') && version.split('.').length == 3
+        ? version.substring(0, version.length - 2)
+        : version;
   }
 
   /// Check for updates silently (no user feedback on failure)

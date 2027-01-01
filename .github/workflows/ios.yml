@@ -9,6 +9,7 @@ on:
   push:
     branches: [main]
     paths: ['ios/**', 'lib/**', 'tools/**', 'pubspec.*', '.github/workflows/ios.yml', 'NOTICE.md']
+concurrency: twkf-iphone-${{ github.ref }}
 permissions:
   contents: read
 jobs:
@@ -16,7 +17,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 28
     outputs:
-      tag: ${{ steps.package.outputs.tag }}
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,6 +25,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Choose the next public version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" | python3 tools/ios_version.py "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.44.7'
@@ -36,14 +44,16 @@ jobs:
           flutter pub get
           dart --enable-asserts tools/rice_timeline_test.dart
           c++ -std=c++17 tools/rice_window_test.cpp -o /tmp/plan && /tmp/plan
-          dart analyze --no-fatal-warnings lib/src/rice
+          dart --enable-asserts tools/rice_download_test.dart
+          dart analyze --no-fatal-warnings lib/src/rice lib/src/screens/about_screen.dart lib/src/services/update_service.dart
       - name: Compile, validate and package both bundle IDs
-        id: package
+        env:
+          BUILD_NAME: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
           # Keep the numeric build above both the original 3.8.2 and early test builds.
           build_number=$((100 + GITHUB_RUN_NUMBER))
-          flutter build ios --release --no-codesign --dart-define=SOURCE_COMMIT="$GITHUB_SHA" --build-number="$build_number" 2>&1 | tee "$RUNNER_TEMP/build.txt" || { grep -iE 'error:|fatal error|failed|exception' "$RUNNER_TEMP/build.txt" | tail -40; exit 1; }
+          flutter build ios --release --no-codesign --dart-define=SOURCE_COMMIT="$GITHUB_SHA" --build-name="$BUILD_NAME" --build-number="$build_number" 2>&1 | tee "$RUNNER_TEMP/build.txt" || { grep -iE 'error:|fatal error|failed|exception' "$RUNNER_TEMP/build.txt" | tail -40; exit 1; }
           app=build/ios/iphoneos/Runner.app
           test -s "$app/Frameworks/whisper.framework/whisper"
           test -s "$app/Speech.dat"
@@ -57,10 +67,9 @@ jobs:
           test ! -e "$assets/assets/icons/privacy_protection_sample.png"
           test -z "$(find "$app" -iname '*.safetensors' -o -iname '*.bin' -size +100M)"
           version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")
-          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          test "$version" = "$BUILD_NAME"
           /usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist" | grep -Fx "$build_number"
           python3 tools/package_ios.py "$app" dist
-          echo "tag=v$version.$build_number" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: TransWithKikoFlu-iPhone
@@ -91,7 +100,7 @@ jobs:
           TAG: ${{ needs.ios.outputs.tag }}
         run: |
           set -euo pipefail
-          [[ "$TAG" =~ ^v[0-9]+[.][0-9]+[.][0-9]+[.][0-9]+$ ]]
+          [[ "$TAG" =~ ^v[0-9]+[.][0-9]+([.][0-9]+)?$ ]]
           sha256sum --check --strict SHA256SUMS.txt
           test -s TransWithKikoFlu-Standalone.ipa
           test -s TransWithKikoFlu-Overwrite.ipa
@@ -109,7 +118,9 @@ jobs:
 
           覆盖前请备份原版数据，保留原应用，在 LiveContainer 中选择替换并沿用原数据容器。若侧载工具改变了应用标识或签名身份，可能无法原位更新。独立版与覆盖版不共享数据。
 
-          请自行导入海南鸡 Q5 模型。打开本地或已下载音轨后，点击右上角的波形按钮开始转译。
+          **模型安装**：打开本地或已下载的音轨，点右上角的波形按钮，选择「下载并安装」。已导入模型的用户无需重复下载。
+
+          如需手动安装，可[下载 Q5_0 模型（1.08 GB）](https://github.com/XXXunlan/TransWithKikoFlu/releases/download/model-chickenrice-v2-q5-0/ChickenRice-v2-q5_0.bin) 后直接导入 BIN。[来源与许可](https://github.com/XXXunlan/TransWithKikoFlu/releases/tag/model-chickenrice-v2-q5-0)
           NOTES
           echo >> notes.md
           echo "[对应源码](https://github.com/$GITHUB_REPOSITORY/tree/$GITHUB_SHA) · [GPLv3 与第三方许可](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/NOTICE.md)" >> notes.md

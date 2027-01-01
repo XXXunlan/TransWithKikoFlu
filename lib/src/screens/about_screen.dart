@@ -38,11 +38,12 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
 
   Future<_AboutData> _loadAboutData() async {
     var version = 'Unknown';
-    var buildNumber = '';
     try {
       final info = await PackageInfo.fromPlatform();
       version = info.version;
-      buildNumber = info.buildNumber;
+      if (version.endsWith('.0') && version.split('.').length == 3) {
+        version = version.substring(0, version.length - 2);
+      }
     } catch (error, stackTrace) {
       debugPrint('AboutScreen: failed to load app version: $error');
       debugPrint(stackTrace.toString());
@@ -59,7 +60,6 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
 
     return _AboutData(
       version: version,
-      buildNumber: buildNumber,
       license: licenseText,
     );
   }
@@ -103,9 +103,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
           }
 
           final data = snapshot.data!;
-          final versionLabel = data.buildNumber.isNotEmpty
-              ? '${data.version} (${data.buildNumber})'
-              : data.version;
+          final versionLabel = data.version;
 
           final primaryColor = Theme.of(context).colorScheme.primary;
           final updateInfo = ref.watch(updateInfoProvider);
@@ -323,12 +321,10 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
 
 class _AboutData {
   final String version;
-  final String buildNumber;
   final String license;
 
   const _AboutData({
     required this.version,
-    required this.buildNumber,
     required this.license,
   });
 }

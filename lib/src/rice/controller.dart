@@ -11,6 +11,8 @@ import '../services/audio_player_service.dart';
 import '../services/cache_service.dart';
 import '../services/subtitle_library_service.dart';
 import '../utils/local_file_url.dart';
+import 'package:path_provider/path_provider.dart';
+import 'model_download.dart';
 import 'timeline.dart';
 
 final riceProvider = ChangeNotifierProvider<RiceController>(
@@ -18,10 +20,16 @@ final riceProvider = ChangeNotifierProvider<RiceController>(
 );
 
 class RiceController extends ChangeNotifier {
-  static const _channel = MethodChannel('io.github.xxxunlan.transwithkikoflu/rice');
+  static const _channel = MethodChannel(
+    'io.github.xxxunlan.transwithkikoflu/rice',
+  );
   final _player = AudioPlayerService.instance;
   late final StreamSubscription<AudioTrack?> _tracks;
   Timer? _cursor;
+  ModelDownload? _download;
+  bool get downloading => _download != null;
+  void pauseDownload() => _download?.cancel();
+
   AudioTrack? track;
   bool ready = false, metal = true, cool = true, vad = false, show = true;
   bool importing = false, listening = false, waiting = false, stopping = false;
@@ -87,6 +95,68 @@ class RiceController extends ChangeNotifier {
     _changed();
   }
 
+  Future<File> _cacheFile() async {
+    final directory = await getTemporaryDirectory();
+    return File('${directory.path}/${ModelDownload.cacheName}');
+  }
+
+  Future<void> _clearCache() async {
+    try {
+      final file = await _cacheFile();
+      if (await file.exists()) await file.delete();
+    } on FileSystemException {
+      // The system can purge the temporary directory at any time.
+    } on PlatformException {
+      // Cache cleanup must not undo a successful model import.
+    }
+  }
+
+  Future<void> _install(String id, List<String> paths) async {
+    status = '正在校验模型…';
+    progress = 0;
+    _changed();
+    final result = await _channel.invokeMapMethod<String, dynamic>('import', {
+      'job': id,
+      'paths': paths,
+    });
+    ready = result?['ready'] == true;
+    missing = result?['missing'] as int? ?? 0;
+    status = missing != 0 ? '已保存，请补充 Part$missing。' : '模型已就绪。';
+    if (ready && missing == 0) await _clearCache();
+  }
+
+  Future<void> download() async {
+    if (busy || ready || _closed) return;
+    final id = _begin();
+    importing = true;
+    final transfer = ModelDownload();
+    _download = transfer;
+    status = '正在连接 GitHub…';
+    _changed();
+    try {
+      final file = await _cacheFile();
+      await transfer.receive(file, (value) {
+        progress = value;
+        status = '下载模型  ${(100 * value).toStringAsFixed(1)}%';
+        _changed();
+      });
+      if (transfer.cancelled || _closed) return;
+      _download = null;
+      await _install(id, [file.path]);
+    } on PlatformException catch (e) {
+      status = e.message ?? '安装失败，请重新下载或手动导入。';
+      await _clearCache();
+    } on FileSystemException {
+      status = '无法写入模型，请检查可用空间。';
+    } catch (_) {
+      status = '下载中断，请点下载重试，或从 README 下载 BIN 后手动导入。';
+    } finally {
+      if (transfer.cancelled) status = '已暂停。再次点击下载可尝试续传。';
+      _download = null;
+      _end(id);
+    }
+  }
+
   Future<void> pick() async {
     if (busy) return;
     final id = _begin();
@@ -110,15 +180,7 @@ class RiceController extends ChangeNotifier {
         status = '请选择一个完整 BIN，或一至两个原始 ZIP。';
         return;
       }
-      status = '正在校验模型…';
-      _changed();
-      final result = await _channel.invokeMapMethod<String, dynamic>('import', {
-        'job': id,
-        'paths': paths,
-      });
-      ready = result?['ready'] == true;
-      missing = result?['missing'] as int? ?? 0;
-      status = missing != 0 ? '已保存，请补充 Part$missing。' : '模型已就绪。';
+      await _install(id, paths);
     } on PlatformException catch (e) {
       status = e.message ?? '模型导入失败';
     } catch (_) {
@@ -280,6 +342,7 @@ class RiceController extends ChangeNotifier {
   @override
   void dispose() {
     _closed = true;
+    pauseDownload();
     cancel();
     _cursor?.cancel();
     _tracks.cancel();

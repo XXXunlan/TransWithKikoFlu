@@ -99,8 +99,23 @@ class _Panel extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  if (!rice.ready)
-                    const Text('选择两份 ChickenRice ZIP，可分两次导入，也支持完整 Q5 BIN。'),
+                  if (!rice.ready && !rice.busy) ...[
+                    FilledButton.tonalIcon(
+                      onPressed: rice.download,
+                      icon: const Icon(Icons.download_rounded),
+                      label: const Text('下载并安装 · 1.08 GB'),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '从 GitHub 下载，请保持前台并预留约 2.3 GB 空间。已有 BIN 或两份 ZIP 可直接导入。',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                  if (rice.downloading)
+                    TextButton(
+                      onPressed: rice.pauseDownload,
+                      child: const Text('暂停下载'),
+                    ),
                   if (rice.busy)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
