@@ -1,0 +1,75 @@
+name: ChickenRice Q5 model
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/model.yml']
+permissions:
+  contents: read
+concurrency: chickenrice-q5
+jobs:
+  quantize:
+    if: github.repository == 'XXXunlan/TransWithKikoFlu' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 35
+    env:
+      MODEL: ChickenRice-v2-q5_0.bin
+      TAG: model-chickenrice-v2-q5-0
+    steps:
+      - name: Keep an existing model release immutable
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.exists != 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.exists != 'true'
+        with:
+          repository: ggml-org/whisper.cpp
+          ref: 2eeeba56e9edd762b4b38467bab96c2517163158
+          path: whisper
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: steps.check.outputs.exists != 'true'
+        with:
+          python-version: '3.12'
+      - name: Rebuild from public weights and verify against the iOS importer
+        if: steps.check.outputs.exists != 'true'
+        run: |
+          set -euo pipefail
+          python3 -m pip install -q numpy==2.2.6
+          cmake -S whisper -B engine -DBUILD_SHARED_LIBS=OFF -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DWHISPER_BUILD_TESTS=OFF
+          cmake --build engine --target whisper-quantize --parallel 4
+          python3 tools/convert_rice.py "$RUNNER_TEMP/rice" "$RUNNER_TEMP/f16.bin"
+          engine/bin/whisper-quantize "$RUNNER_TEMP/f16.bin" "$MODEL" q5_0
+          test "$(stat -c %s "$MODEL")" = 1080732108
+          digest=$(awk '/^SHA-256: /{print $2}' ios/Runner/Rice/Licenses/MODEL.txt)
+          grep -Fq "\"$digest\"" ios/Runner/Rice/Import.hpp
+          echo "$digest  $MODEL" > SHA256SUMS.txt
+          sha256sum --check --strict SHA256SUMS.txt
+          cd ios/Runner/Rice/Licenses
+          cat MODEL.txt ChickenRice.txt whisper.txt whisper.cpp.txt > "$GITHUB_WORKSPACE/MODEL-LICENSES.txt"
+      - name: Publish a separate model download without changing the latest app
+        if: steps.check.outputs.exists != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > model-notes.md <<'NOTES'
+          **只下载 ChickenRice-v2-q5_0.bin 即可。** 约 1.08 GB。在播放器点波形按钮，选择「导入模型」，直接打开 BIN。已有两份 ZIP 的用户无需重复下载。
+
+          这是单独的模型资源。标为 Pre-release 是为了让 Latest 始终指向应用安装包。
+
+          [原始权重](https://huggingface.co/chickenrice0721/whisper-large-v2-translate-zh-v0.2-st/tree/cc6f01704d188c6ed2d1ab84b83734f964c9a45a) 由 chickenrice0721 基于 OpenAI Whisper large-v2 微调，模型卡标注 Apache-2.0。TransWithKikoFlu 将 BF16 转为 GGML F16，再用 whisper.cpp v1.8.3 量化为 Q5_0。完整许可、原作者署名与改动说明见随附的 MODEL-LICENSES.txt，转载时请一并保留。
+          NOTES
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "ChickenRice v0.2-st · Q5_0" --notes-file model-notes.md \
+            "$MODEL" SHA256SUMS.txt MODEL-LICENSES.txt
