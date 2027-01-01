@@ -13,6 +13,16 @@ void registerTransWithKikoFluLicenses() {
       'MODEL.txt': ['ChickenRice (external)'],
       'ChickenRice.txt': ['ChickenRice (external)', 'hls.js'],
       'whisper.txt': ['OpenAI Whisper'],
+      'iOS-components.txt': [
+        'Reachability',
+        'DKCamera',
+        'DKImagePickerController',
+        'DKPhotoGallery',
+        'SDWebImage',
+        'SwiftyGif',
+        'TOCropViewController',
+        'FMDB',
+      ],
       'hls.js.txt': ['hls.js'],
     };
     for (final item in notices.entries) {
