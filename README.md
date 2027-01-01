@@ -8,30 +8,14 @@ TransWithKikoFlu 是基于 [KikoFlu 3.8.2](https://github.com/pa-jesusf/KikoFlu)
 
 ## 第一步　下载并安装应用
 
-需要 iOS 16.4 或更高版本。两个版本功能相同，都支持普通自签侧载和 LiveContainer。**按你是否想保留原版来选包，下载一个就够了。**
+需要 iOS 16.4 或更高版本。[最新发布页](https://github.com/XXXunlan/TransWithKikoFlu/releases/latest)提供两款功能相同的未签名 IPA，任选一款按平时的方式侧载即可。
 
 | 你的情况 | 点击下载 |
 | --- | --- |
-| 没有安装过 KikoFlu、想保留原版，或想更新独立版 | [独立版 Standalone](https://github.com/XXXunlan/TransWithKikoFlu/releases/latest/download/TransWithKikoFlu-Standalone.ipa) |
-| 想替换原版 KikoFlu，或想更新覆盖版 | [覆盖版 Overwrite](https://github.com/XXXunlan/TransWithKikoFlu/releases/latest/download/TransWithKikoFlu-Overwrite.ipa) |
+| 首次安装、与原版 KikoFlu 共存，或更新独立版 | [独立版 Standalone](https://github.com/XXXunlan/TransWithKikoFlu/releases/latest/download/TransWithKikoFlu-Standalone.ipa) |
+| 替换原版 KikoFlu，或更新覆盖版 | [覆盖版 Overwrite](https://github.com/XXXunlan/TransWithKikoFlu/releases/latest/download/TransWithKikoFlu-Overwrite.ipa) |
 
-[最新发布页](https://github.com/XXXunlan/TransWithKikoFlu/releases/latest)里的 `.ipa` 文件均未签名。用 Safari 点上表中的链接下载后，可以在「文件」App 的「下载项」里找到安装包。**下面两种安装方式任选一种。**
-
-> **想覆盖安装？** 先备份重要数据，保留原应用，沿用上次的安装方式。独立版和覆盖版各自保存登录信息、下载内容和模型。
-
-### 方式一　普通自签侧载（无需 LiveContainer）
-
-1. 打开你平时用的签名工具。第一次侧载可以先按 [SideStore 官方教程](https://docs.sidestore.io/docs/installation/prerequisites)完成配置。
-2. 以 SideStore 为例，开启为它配置的本地 VPN，进入「我的应用」（My Apps），点「＋」，选中刚下载的 `.ipa`。用其他工具时，找到导入 IPA 的选项，按提示签名并安装。
-3. 安装完成后，从 iPhone 主屏幕或 App 资源库打开 **TransWithKikoFlu**，继续第二步。
-
-自签覆盖时，请沿用原来的签名账号和包名。若工具更改了包名，或签名团队与原来不同，iOS 可能会拒绝更新或另装一份应用。
-
-### 方式二　通过 LiveContainer 安装
-
-1. 打开 LiveContainer，点应用列表左上角的「＋」，选择「通过IPA文件安装」。
-2. 选中刚下载的 `.ipa`。如果要覆盖原版，遇到同包名提示时选择原版 KikoFlu 对应的那一项进行替换，别选「安装为新App」。
-3. 安装完成后，在 LiveContainer 里点 **TransWithKikoFlu**，继续第二步。
+> 覆盖版与原版 KikoFlu 的包名相同。覆盖安装前请先备份重要数据。若签名团队或实际包名有变，可能无法原位更新。
 
 ## 第二步　打开一条音轨
 
