@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/lyric.dart';
+import '../../rice/timeline.dart';
 import '../../providers/audio_provider.dart';
 import '../../providers/lyric_provider.dart';
 import '../../providers/player_lyric_style_provider.dart';
@@ -257,13 +258,16 @@ class _FullLyricDisplayState extends ConsumerState<FullLyricDisplay> {
         // 使用显示用歌词（翻译后 > 原文）
         final displayLyrics = lyricState.displayLyrics;
         final displayPosition = widget.seekingPosition ?? pos;
-        final currentIndex =
-            _getCurrentLyricIndex(displayPosition, displayLyrics);
+        final currentIndex = lyricState.isLiveTranslation
+            ? RiceTimeline.activeIndex(displayLyrics, displayPosition)
+            : _getCurrentLyricIndex(displayPosition, displayLyrics);
+        if (currentIndex < 0) _currentLyricIndex = null;
 
         if (currentIndex != _currentLyricIndex && currentIndex >= 0) {
           final previousIndex = _currentLyricIndex;
           _currentLyricIndex = currentIndex;
           WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || _currentLyricIndex != currentIndex) return;
             final isLargeJump = previousIndex == null ||
                 (currentIndex - previousIndex).abs() > 5;
             final animate = widget.seekingPosition == null;

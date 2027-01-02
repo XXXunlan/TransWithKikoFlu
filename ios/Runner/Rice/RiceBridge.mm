@@ -70,7 +70,11 @@ void translate(NSURL* url,NSDictionary *args,std::atomic_bool& stop,
         vad=std::make_unique<rice::Voice>(path.fileSystemRepresentation);
     }
     rice::WindowPlan plan(total);
-    std::vector<float> buf(8192*ch),mono(8192);
+    std::vector<float> buf(8192*ch),mono,left,right;
+    const bool stereo=vad && ch==2;
+    // Carry the tail past a quiet split into the next window, rather than
+    // repeatedly seeking a compressed stream while decoding sequentially.
+    int64_t base=0;
     bool ran=false;
     int64_t head=0;
     while(plan.completed<plan.done.size()) {
@@ -78,49 +82,80 @@ void translate(NSURL* url,NSDictionary *args,std::atomic_bool& stop,
             bool paused=false;
             while(!stop){
                 const int heat=(int)[NSProcessInfo processInfo].thermalState;
-                auto policy=rice::policy(cool,heat,ran&&!paused);
+                const auto at=listen ? cursor.load() : 0;
+                const auto next=plan.next(at);
+                const bool ahead=listen && plan.readStart(next)>at*16+35*rice::rate;
+                auto policy=rice::policy(cool,heat,ran&&!paused,ahead);
                 if(policy.pause){
                     if(!paused) emit(@{@"cooling":@YES});
                     paused=true;usleep(100000);continue;
                 }
                 engine.threads=policy.threads;
-                for(int ms=0;ms<policy.delayMs && !stop;ms+=100) usleep(100000);
+                for(int ms=0;ms<policy.delayMs && !stop;ms+=100) {
+                    if(listen && std::abs(cursor.load()-at)>2500) break;
+                    usleep(100000);
+                }
                 break;
             }
             riceCheck(!stop,"已取消");
-            size_t i=plan.next(listen?cursor.load():0);
-            int64_t start=i*rice::WindowPlan::step,end=std::min(total,start+rice::WindowPlan::step);
-            if(start!=head) {
-                const auto srcFrame=(SInt64)std::llround(start*src.mSampleRate/16000.0);
+            const int64_t at=listen?cursor.load():0;
+            const size_t i=plan.next(at);
+            const auto from=plan.readStart(i),until=plan.readEnd(i);
+            if(from!=base) {
+                mono.clear();left.clear();right.clear();
+                const auto srcFrame=(SInt64)std::llround(from*src.mSampleRate/16000.0);
                 riceCheck(!ExtAudioFileSeek(a.file,srcFrame),"无法定位到目标音频片段。");
-                head=start;
+                base=head=from;
             }
-            rice::Track part(engine,vad.get());
-            part.done=start;
-            while(head<end&&!stop) {
+            while(head<until&&!stop) {
                 AudioBufferList list={1,{{ch,(UInt32)(buf.size()*4),buf.data()}}};
-                UInt32 n=(UInt32)std::min<int64_t>(8192,end-head);
+                UInt32 n=(UInt32)std::min<int64_t>(8192,until-head);
                 riceCheck(!ExtAudioFileRead(a.file,&n,&list),"读取音频失败。");
                 if(!n){
-                    riceCheck(end==total && end-head<16000,"音频未下载完整或解码中断。");
+                    riceCheck(total-head<16000,"音频未下载完整或解码中断。");
                     break;
                 }
                 for(UInt32 j=0;j<n;++j){
                     double x=0; for(UInt32 k=0;k<ch;++k) x+=buf[j*ch+k];
-                    mono[j]=(float)(x/ch);
+                    mono.push_back((float)(x/ch));
+                    if(stereo){left.push_back(buf[2*j]);right.push_back(buf[2*j+1]);}
                 }
-                part.feed(mono.data(),n,ch==2?buf.data():nullptr);
                 head+=n;
             }
             riceCheck(!stop,"已取消");
-            auto text=part.finish();
+            plan.resolve(i,mono,base);
+            plan.resolve(i+1,mono,base);
+            // A seek just before the nominal edge can land in the next window.
+            if(plan.next(at)!=i){ran=false;continue;}
+            const auto start=plan.edges[i],end=plan.edges[i+1];
+            const auto skip=start-base;
+            const auto n=std::min(head,end)-start;
+            riceCheck(skip>=0 && n>=0 && skip+n<=(int64_t)mono.size(),"音轨长度异常。");
+            rice::Lyrics lyrics;
+            ran=false;
+            if(n>0){
+                const auto pcmStart=mono.data()+skip;
+                const auto l=stereo?left.data()+skip:pcmStart;
+                const auto r=stereo?right.data()+skip:pcmStart;
+                if(rice::trimLead(pcmStart,(int)n)<n && (!vad || vad->keep(l,r,(int)n))){
+                    engine.process(pcmStart,(size_t)n,start,lyrics);
+                    ran=true;
+                }
+            }
             riceCheck(!stop,"已取消");
-            ran=part.runs>0;
-            NSString *lrc=[NSString stringWithUTF8String:text.c_str()];
+            mono.erase(mono.begin(),mono.begin()+skip+n);
+            if(stereo){
+                left.erase(left.begin(),left.begin()+skip+n);
+                right.erase(right.begin(),right.begin()+skip+n);
+            }
+            base=start+n;
+            NSMutableArray *ends=[NSMutableArray arrayWithCapacity:lyrics.ends.size()];
+            for(auto t:lyrics.ends) [ends addObject:@(t*10)];
+            NSString *lrc=[NSString stringWithUTF8String:lyrics.text.c_str()];
             riceCheck(lrc!=nil,"字幕编码错误。");
             plan.mark(i);
             emit(@{@"window":@(i),@"total":@(plan.done.size()),@"lrc":lrc,
-                   @"completed":@(plan.completed),@"skipped":@(part.skipped/16)});
+                   @"startMs":@(start/16),@"endMs":@((end+15)/16),@"ends":ends});
         }
     }
 }
@@ -157,7 +192,7 @@ void TWKFRegister(FlutterViewController *controller) {
                     [channel invokeMethod:@"update" arguments:@{@"job":job,@"data":data}];
             });
         };
-        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED,0),^{
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY,0),^{
             @autoreleasepool {
                 NSString *error=nil;
                 try {

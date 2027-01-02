@@ -2,7 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/audio_provider.dart';
+import '../providers/lyric_provider.dart';
 import 'controller.dart';
+import 'timeline.dart';
 
 class RiceButton extends ConsumerWidget {
   const RiceButton({super.key});
@@ -124,23 +126,10 @@ class _Panel extends ConsumerWidget {
                       ),
                     ),
                   Text(rice.status, style: theme.textTheme.bodyMedium),
-                  if (lines.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    if (!same)
-                      Text(
-                        '上一条 · ${rice.track?.title ?? ""}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    for (final line in lines.skip(
-                      lines.length > 3 ? lines.length - 3 : 0,
-                    ))
-                      Text(
-                        '${line.startTime.inMinutes}:${(line.startTime.inSeconds % 60).toString().padLeft(2, "0")}   ${line.text}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
+                  if (same &&
+                      !rice.importing &&
+                      (rice.busy || lines.isNotEmpty))
+                    const _CurrentSubtitle(),
                 ],
               ),
             ),
@@ -191,6 +180,7 @@ class _Panel extends ConsumerWidget {
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Metal 加速'),
+                subtitle: const Text('默认用两个 CPU 线程，给界面留出 GPU。若转译跟不上播放，可开启加速。'),
                 value: rice.metal,
                 onChanged: (v) => rice.select(useMetal: v),
               ),
@@ -211,6 +201,36 @@ class _Panel extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Subscribe only the preview to playback ticks, not the whole settings sheet.
+class _CurrentSubtitle extends ConsumerWidget {
+  const _CurrentSubtitle();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rice = ref.watch(riceProvider);
+    final offset = ref.watch(
+      lyricControllerProvider.select((s) => s.timelineOffset),
+    );
+    final position = ref.watch(positionProvider).valueOrNull;
+    if (position == null) return const SizedBox.shrink();
+    final timeline = rice.timeline;
+    final time = position - offset;
+    final index = RiceTimeline.activeIndex(timeline.lines, time);
+    final String text;
+    if (index >= 0) {
+      text = timeline.lines[index].text;
+    } else if (timeline.covers(time.inMilliseconds)) {
+      text = '♪';
+    } else {
+      text = rice.busy ? '正在等待当前位置的字幕…' : '当前位置暂无字幕';
+    }
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(text, textAlign: TextAlign.center),
     );
   }
 }

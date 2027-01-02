@@ -31,7 +31,7 @@ class RiceController extends ChangeNotifier {
   void pauseDownload() => _download?.cancel();
 
   AudioTrack? track;
-  bool ready = false, metal = true, cool = true, vad = false, show = true;
+  bool ready = false, metal = false, cool = true, vad = false, show = true;
   bool importing = false, listening = false, waiting = false, stopping = false;
   int missing = 0;
   double progress = 0;
@@ -211,11 +211,23 @@ class RiceController extends ChangeNotifier {
       _changed();
       return;
     }
-    final index = data['window'] as int;
-    timeline.put(index, data['lrc'] as String);
+    final endMs = data['endMs'] as int;
+    timeline.put(
+      data['startMs'] as int,
+      endMs,
+      data['lrc'] as String,
+      (data['ends'] as List).cast<int>(),
+    );
     progress = timeline.count / (data['total'] as int);
     status = '已译 ${timeline.lines.length} 行 · ${(progress * 100).round()}%';
-    if (waiting && timeline.covers(_player.position.inMilliseconds)) {
+    final ms = _player.position.inMilliseconds;
+    // Avoid resuming into a gap when listening starts near a split.
+    final last = data['window'] as int == (data['total'] as int) - 1;
+    if (waiting &&
+        timeline.covers(ms) &&
+        (timeline.covers(ms + 4000) ||
+            (last && endMs <= ms + 4000) ||
+            progress >= 1)) {
       waiting = false;
       if (!_player.playerState.playing) {
         try {
@@ -260,7 +272,7 @@ class RiceController extends ChangeNotifier {
           await _player.pause();
         }
         if (!_current(id)) return;
-        _cursor = Timer.periodic(const Duration(seconds: 1), (_) {
+        _cursor = Timer.periodic(const Duration(milliseconds: 350), (_) {
           if (!_current(id)) return;
           unawaited(
             _channel.invokeMethod<void>('position', {
