@@ -10,6 +10,7 @@ import '../models/audio_track.dart';
 import '../providers/audio_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/lyric_provider.dart';
+import '../rice/feature.dart';
 import '../providers/player_lyric_style_provider.dart';
 import '../providers/settings_provider.dart';
 import '../screens/audio_player_screen.dart';
@@ -128,7 +129,7 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
           },
           child: Consumer(
             builder: (context, ref, child) {
-              final currentLyric = ref.watch(currentLyricTextProvider);
+              final currentLyric = ref.watch(playbackLyricTextProvider);
               final lyricState = ref.watch(playbackLyricsProvider);
               final hasLyrics = lyricState.lyrics.isNotEmpty;
               final shouldShowLyric =
@@ -213,7 +214,7 @@ class _MiniPlayerState extends ConsumerState<MiniPlayer> {
                           Consumer(
                             builder: (context, ref, child) {
                               final currentLyric =
-                                  ref.watch(currentLyricTextProvider);
+                                  ref.watch(playbackLyricTextProvider);
                               final lyricState =
                                   ref.watch(playbackLyricsProvider);
                               final lyricSettings =

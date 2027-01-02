@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../fork/info.dart';
 import '../providers/auth_provider.dart';
 import '../providers/proxy_provider.dart';
 import '../services/kikoeru_api_service.dart';
@@ -706,7 +707,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        'TransWithKikoFlu',
+                        ForkInfo.name,
                         style: Theme.of(context).textTheme.headlineMedium
                           ?.copyWith(
                             color: Theme.of(context).colorScheme.primary,
@@ -756,7 +757,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      'TransWithKikoFlu',
+                      ForkInfo.name,
                       style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.bold,

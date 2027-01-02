@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'src/rice/notices.dart';
 import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
@@ -18,6 +17,8 @@ import 'dart:ffi' as ffi;
 import 'package:ffi/ffi.dart';
 import 'package:sqlite3/open.dart' as sqlite3_open;
 
+import 'src/fork/info.dart';
+import 'src/rice/notices.dart';
 import 'src/screens/login_screen.dart';
 import 'src/screens/main_screen.dart';
 import 'src/widgets/desktop_floating_lyric.dart';
@@ -538,7 +539,7 @@ class _KikoeruAppState extends ConsumerState<KikoeruApp>
 
         return MaterialApp(
           scaffoldMessengerKey: rootScaffoldMessengerKey,
-          title: 'TransWithKikoFlu',
+          title: ForkInfo.name,
           debugShowCheckedModeBanner: false,
           localizationsDelegates: S.localizationsDelegates,
           supportedLocales: S.supportedLocales,

@@ -2,9 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/audio_provider.dart';
-import '../providers/lyric_provider.dart';
 import 'controller.dart';
-import 'timeline.dart';
+import 'playback.dart';
 
 class RiceButton extends ConsumerWidget {
   const RiceButton({super.key});
@@ -29,15 +28,15 @@ class RiceButton extends ConsumerWidget {
           showDragHandle: true,
           isScrollControlled: true,
           useSafeArea: true,
-          builder: (_) => const _Panel(),
+          builder: (_) => const RicePanel(),
         );
       },
     );
   }
 }
 
-class _Panel extends ConsumerWidget {
-  const _Panel();
+class RicePanel extends ConsumerWidget {
+  const RicePanel({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final rice = ref.watch(riceProvider);
@@ -211,23 +210,8 @@ class _CurrentSubtitle extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final rice = ref.watch(riceProvider);
-    final offset = ref.watch(
-      lyricControllerProvider.select((s) => s.timelineOffset),
-    );
-    final position = ref.watch(positionProvider).valueOrNull;
-    if (position == null) return const SizedBox.shrink();
-    final timeline = rice.timeline;
-    final time = position - offset;
-    final index = RiceTimeline.activeIndex(timeline.lines, time);
-    final String text;
-    if (index >= 0) {
-      text = timeline.lines[index].text;
-    } else if (timeline.covers(time.inMilliseconds)) {
-      text = '♪';
-    } else {
-      text = rice.busy ? '正在等待当前位置的字幕…' : '当前位置暂无字幕';
-    }
+    final text = ref.watch(ricePreviewProvider);
+    if (text == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Text(text, textAlign: TextAlign.center),

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../fork/about.dart';
+import '../fork/info.dart';
 import '../providers/update_provider.dart';
 import '../utils/ui_tokens.dart';
 import '../widgets/scrollable_appbar.dart';
@@ -18,8 +20,7 @@ class AboutScreen extends ConsumerStatefulWidget {
 }
 
 class _AboutScreenState extends ConsumerState<AboutScreen> {
-  static final Uri _repoUri =
-      Uri.parse('https://github.com/XXXunlan/TransWithKikoFlu');
+  static final Uri _repoUri = Uri.parse(ForkInfo.url);
   late final Future<_AboutData> _aboutFuture;
 
   @override
@@ -40,10 +41,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
     var version = 'Unknown';
     try {
       final info = await PackageInfo.fromPlatform();
-      version = info.version;
-      if (version.endsWith('.0') && version.split('.').length == 3) {
-        version = version.substring(0, version.length - 2);
-      }
+      version = ForkInfo.version(info.version);
     } catch (error, stackTrace) {
       debugPrint('AboutScreen: failed to load app version: $error');
       debugPrint(stackTrace.toString());
@@ -112,33 +110,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              SettingsSectionCard(
-                child: SettingsListTile(
-                  icon: Icons.source_outlined,
-                  iconColor: primaryColor,
-                  title: 'TransWithKikoFlu',
-                  subtitle: 'KikoFlu fork · 2027-01-01 · iOS',
-                  trailing: const Icon(Icons.open_in_new),
-                  onTap: () => _openUrl(
-                    '$_repoUri/tree/${const String.fromEnvironment("SOURCE_COMMIT", defaultValue: "main")}',
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              SettingsSectionCard(
-                child: SettingsListTile(
-                  icon: Icons.description_outlined,
-                  iconColor: primaryColor,
-                  title: MaterialLocalizations.of(context).licensesPageTitle,
-                  subtitle: 'Flutter · whisper.cpp · ASMR Segmenter · ChickenRice',
-                  trailing: const Icon(Icons.arrow_forward_ios),
-                  onTap: () => showLicensePage(
-                    context: context,
-                    applicationName: 'TransWithKikoFlu',
-                    applicationVersion: versionLabel,
-                  ),
-                ),
-              ),
+              ForkAbout(version: versionLabel, openUrl: _openUrl),
               const SizedBox(height: 16),
               // Update check card - shown at top if update available
               if (updateInfo != null && updateInfo.hasNewVersion)
@@ -199,7 +171,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   icon: Icons.person_outline,
                   iconColor: primaryColor,
                   title: S.of(context).author,
-                  subtitle: 'TransWithKikoFlu · XXXunlan\nKikoFlu · Meteor-Sage / pa-jesusf',
+                  subtitle: '${ForkInfo.name} · XXXunlan\nKikoFlu · Meteor-Sage / pa-jesusf',
                 ),
               ),
               const SizedBox(height: 16),
@@ -219,7 +191,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                   icon: Icons.gavel_outlined,
                   iconColor: primaryColor,
                   title: S.of(context).openSourceLicense,
-                  subtitle: 'GPL-3.0 · TransWithKikoFlu',
+                  subtitle: 'GPL-3.0 · ${ForkInfo.name}',
                   trailing: const Icon(Icons.arrow_forward_ios),
                   onTap: () => _showLicenseDialog(data.license),
                 ),

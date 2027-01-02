@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/work.dart';
-import '../rice/panel.dart';
+import '../rice/feature.dart';
 import '../providers/audio_provider.dart';
 import '../providers/auth_provider.dart';
 import '../providers/lyric_provider.dart';
@@ -305,7 +305,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen> {
                   onPressed: _enterLyricFullscreen,
                   tooltip: S.of(context).fullscreenLyrics,
                 ),
-                if (identical(lyricState, ref.watch(lyricControllerProvider)))
+                if (lyricState is! LiveLyrics)
                   _buildLyricTranslateAppBarButton(context),
               ],
             );

@@ -1,13 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../fork/info.dart';
 
 /// Service to check for app updates from GitHub releases
 class UpdateService {
-  static const String _githubApiUrl =
-      'https://api.github.com/repos/XXXunlan/TransWithKikoFlu/releases/latest';
-  static const String _releasePageUrl =
-      'https://github.com/XXXunlan/TransWithKikoFlu/releases/latest';
+  static const String _githubApiUrl = ForkInfo.latestApi;
+  static const String _releasePageUrl = ForkInfo.latest;
 
   static const String _keyLastCheckedVersion = 'twkf_v4_last_checked_version';
   static const String _keyLastNotifiedVersion = 'twkf_v4_last_notified_version';
@@ -17,21 +16,13 @@ class UpdateService {
 
   UpdateService({Dio? dio}) : _dio = dio ?? Dio();
 
-  // GitHub uses v4.0 for the first 4.0.0 build, then v4.0.1, etc.
-  String _installedVersion(PackageInfo info) {
-    final version = info.version;
-    return version.endsWith('.0') && version.split('.').length == 3
-        ? version.substring(0, version.length - 2)
-        : version;
-  }
-
   /// Check for updates silently (no user feedback on failure)
   /// Returns update info if a new version is available, null otherwise
   Future<UpdateInfo?> checkForUpdates({bool force = false}) async {
     try {
       // Get current version
       final packageInfo = await PackageInfo.fromPlatform();
-      final currentVersion = _installedVersion(packageInfo);
+      final currentVersion = ForkInfo.version(packageInfo.version);
 
       // Check if we should skip the check (recently checked)
       if (!force) {
@@ -119,7 +110,7 @@ class UpdateService {
 
       // Get current version
       final packageInfo = await PackageInfo.fromPlatform();
-      final currentVersion = _installedVersion(packageInfo);
+      final currentVersion = ForkInfo.version(packageInfo.version);
 
       // Show red dot if there's a new version and it hasn't been notified
       return _compareVersions(currentVersion, lastCheckedVersion) < 0 &&

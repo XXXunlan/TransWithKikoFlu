@@ -1,12 +1,13 @@
 import 'dart:async';
 import 'dart:io';
+import '../fork/info.dart';
 
 /// One immutable GitHub release. The existing native importer checks SHA-256
 /// before installing any bytes. This class only manages a temporary file.
 class ModelDownload {
   static final source = Uri.https(
     'github.com',
-    '/XXXunlan/TransWithKikoFlu/releases/download/'
+    '/${ForkInfo.repository}/releases/download/'
         'model-chickenrice-v2-q5-0/ChickenRice-v2-q5_0.bin',
   );
   static const size = 1080732108;

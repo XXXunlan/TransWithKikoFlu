@@ -7,8 +7,6 @@ import 'package:dio/dio.dart';
 import 'package:path/path.dart' as path;
 
 import '../models/lyric.dart';
-import '../rice/controller.dart';
-import '../rice/timeline.dart';
 import '../models/audio_track.dart';
 import '../services/cache_service.dart';
 import '../services/download_service.dart';
@@ -41,7 +39,6 @@ class LyricState {
   final int translatedCount;
   final int translationTotal;
   final String? translatedSubtitlePath;
-  final bool isLiveTranslation;
   final bool isAILyric; // 字幕来自服务器的 AI 生成歌词
 
   LyricState({
@@ -56,7 +53,6 @@ class LyricState {
     this.translatedCount = 0,
     this.translationTotal = 0,
     this.translatedSubtitlePath,
-    this.isLiveTranslation = false,
     this.isAILyric = false,
   });
 
@@ -87,7 +83,6 @@ class LyricState {
       translationTotal: translationTotal ?? this.translationTotal,
       translatedSubtitlePath:
           translatedSubtitlePath ?? this.translatedSubtitlePath,
-      isLiveTranslation: isLiveTranslation,
       isAILyric: isAILyric ?? this.isAILyric,
     );
   }
@@ -1296,25 +1291,8 @@ final lyricAutoLoaderProvider = Provider<void>((ref) {
 });
 
 // 当前字幕文本 Provider（根据播放位置）
-final playbackLyricsProvider = Provider<LyricState>((ref) {
-  final original = ref.watch(lyricControllerProvider);
-  if (!Platform.isIOS) return original;
-  final rice = ref.watch(riceProvider);
-  final track = ref.watch(currentTrackProvider).valueOrNull;
-  if (!rice.visibleFor(track)) return original;
-  // Apply a manual offset only when cues or settings change, never on every tick.
-  final offset = original.timelineOffset;
-  return LyricState(
-    lyrics: offset == Duration.zero
-        ? rice.timeline.lines
-        : rice.timeline.lines.map((line) => line.applyOffset(offset)).toList(),
-    isLiveTranslation: true,
-    isAILyric: true,
-  );
-});
-
 final currentLyricTextProvider = Provider<String?>((ref) {
-  final lyricState = ref.watch(playbackLyricsProvider);
+  final lyricState = ref.watch(lyricControllerProvider);
   final position = ref.watch(positionProvider);
 
   if (lyricState.lyrics.isEmpty) return null;
@@ -1323,13 +1301,7 @@ final currentLyricTextProvider = Provider<String?>((ref) {
   final displayLyrics = lyricState.displayLyrics;
 
   return position.when(
-    data: (pos) {
-      if (!lyricState.isLiveTranslation) {
-        return LyricParser.getCurrentLyric(displayLyrics, pos);
-      }
-      final i = RiceTimeline.activeIndex(displayLyrics, pos);
-      return i < 0 ? null : displayLyrics[i].text;
-    },
+    data: (pos) => LyricParser.getCurrentLyric(displayLyrics, pos),
     loading: () => null,
     error: (_, __) => null,
   );

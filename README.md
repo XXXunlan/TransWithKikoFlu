@@ -1,17 +1,49 @@
-# TransWithKikoFlu
+<div align="center">
+  <img src="assets/icons/app_icon_opaque.png" alt="TransWithKikoFlu" width="120" height="120">
 
-**这个分支为 [KikoFlu](https://github.com/pa-jesusf/KikoFlu) 增加了本地和在线音频的离线转译与边听边译，目前仅支持 iOS。**
+  # TransWithKikoFlu
 
-在 iPhone 上播放日语音声时，你可以边听边看中文字幕，也可以一次译完整条音轨，导出 `.lrc` 字幕。手机在本地完成识别和翻译，无需 API 密钥，也不会把音频上传到转译服务。
+  [下载 IPA](https://github.com/XXXunlan/TransWithKikoFlu/releases/latest) ｜ [使用指南](#快速上手) ｜ [下载模型](https://github.com/XXXunlan/TransWithKikoFlu/releases/download/model-chickenrice-v2-q5-0/ChickenRice-v2-q5_0.bin) ｜ [上游 KikoFlu](https://github.com/pa-jesusf/KikoFlu)
 
-- **本地音频**可以从「我的 → 已下载」打开。
-- **在线音频**需要先下载或完整缓存。模型和音轨都准备好后，断网也能转译。
+  **为 KikoFlu 增加本地和在线音频的离线转译与边听边译，目前仅支持 iOS。**
 
-TransWithKikoFlu 基于 KikoFlu 3.8.2，是非官方分支。第一次使用推荐下载独立版，在播放器里安装模型。
+  在 iPhone 上听日语音声、看同步中文字幕，也可以导出整条音轨的 LRC 字幕。
 
-已安装应用的用户也可以[直接下载海南鸡 Q5 模型](https://github.com/XXXunlan/TransWithKikoFlu/releases/download/model-chickenrice-v2-q5-0/ChickenRice-v2-q5_0.bin)。
+  [![Flutter 3.44.7](https://img.shields.io/badge/Flutter-3.44.7-02569B?logo=flutter)](https://flutter.dev)
+  [![iOS 16.4+](https://img.shields.io/badge/iOS-16.4%2B-126982?logo=apple)](#快速上手)
+  [![Release](https://img.shields.io/github/v/release/XXXunlan/TransWithKikoFlu?label=Release&color=126982)](https://github.com/XXXunlan/TransWithKikoFlu/releases/latest)
+  [![License GPLv3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+</div>
 
-## 第一步　下载并安装应用
+<div align="center">
+  <img src="screenshots/8.png" width="900" alt="上游 KikoFlu 的播放器、作品搜索、作品详情和缓存管理界面">
+  <br>
+  <sub>上游 KikoFlu 的播放器与作品浏览界面 · <a href="#转译界面">查看本分支新增的转译面板</a></sub>
+</div>
+
+## 🎧 本分支新增的功能
+
+TransWithKikoFlu 基于 [KikoFlu 3.8.2](https://github.com/pa-jesusf/KikoFlu/tree/d441c7e8df1b4372b1af2d9d1653fd6221dd82a7)，是面向 iPhone 的非官方分支。
+
+- **离线转译**　手机用海南鸡模型把日语语音直接译成中文，无需 API 密钥，也不会把音频上传到转译服务。
+- **边听边译**　播放器优先处理你正在听的片段。拖动进度条后，应用会优先翻译新位置附近的对白。
+- **保存字幕**　可以把整轨字幕存进字幕库，也可以随时停止并导出已译部分。
+
+本地音轨可从「我的 → 已下载」打开。**在线音轨需要先下载或完整缓存**，模型和音轨都准备好后即可断网使用。
+
+## 转译界面
+
+| 安装模型 | 选择转译模式 | 边听边译 | 分享 LRC |
+| :---: | :---: | :---: | :---: |
+| [![下载或导入海南鸡模型](screenshots/translation-model.png)](screenshots/translation-model.png) | [![选择边听边译或整轨转译](screenshots/translation-ready.png)](screenshots/translation-ready.png) | [![转译进度与当前对白](screenshots/translation-live.png)](screenshots/translation-live.png) | [![从字幕库分享已生成的 LRC](screenshots/translation-export.png)](screenshots/translation-export.png) |
+
+以上截图由本分支的 Flutter 转译面板使用示例音轨和字幕渲染，点击可查看大图。
+
+## 快速上手
+
+第一次使用建议下载独立版，再在播放器里安装模型。已经装好应用和模型的用户可以从第二步开始播放音轨。
+
+### 第一步　下载并安装应用
 
 需要 iOS 16.4 或更高版本。[最新发布页](https://github.com/XXXunlan/TransWithKikoFlu/releases/latest)提供两款功能相同的未签名 IPA，任选一款按平时的方式侧载即可。
 
@@ -22,7 +54,7 @@ TransWithKikoFlu 基于 KikoFlu 3.8.2，是非官方分支。第一次使用推�
 
 > 覆盖版与原版 KikoFlu 的包名相同。覆盖安装前请先备份重要数据。若签名团队或实际包名有变，可能无法原位更新。
 
-## 第二步　打开一条音轨
+### 第二步　打开一条音轨
 
 1. 首次打开时，按原版 KikoFlu 的方式登录。想先试用，可以在登录页点「游客模式」，再点「继续使用游客模式」。
 2. 打开作品详情页，点右上角的下载箭头。在「选择下载文件」里勾选一条音轨，点「下载」，等它下载完成。第一次建议选一条较短、有清晰对白的音轨。
@@ -30,7 +62,7 @@ TransWithKikoFlu 基于 KikoFlu 3.8.2，是非官方分支。第一次使用推�
 
 已有本地、已下载或完整缓存的音轨，可以直接点开音轨，进入完整播放页。还没缓存完整的在线音轨需要先下载。
 
-## 第三步　安装海南鸡模型
+### 第三步　安装海南鸡模型
 
 模型是手机用来把日语语音译成中文的文件。**首次使用时安装一次即可。** 如果面板已经显示「模型已就绪」或「重新导入」，可以跳到第四步。
 
@@ -38,7 +70,7 @@ TransWithKikoFlu 基于 KikoFlu 3.8.2，是非官方分支。第一次使用推�
 2. 保持应用在前台。中途暂停或断网后，再点下载可尝试从上次的位置继续。
 3. 下载完成后，应用会自动校验文件。看到「模型已就绪」就可以开始转译。
 
-### 如果应用内下载不成功
+#### 如果应用内下载不成功
 
 1. 用 Safari [下载 ChickenRice-v2-q5_0.bin（1.08 GB）](https://github.com/XXXunlan/TransWithKikoFlu/releases/download/model-chickenrice-v2-q5-0/ChickenRice-v2-q5_0.bin)。保留原文件，无需解压或改名。
 2. 回到播放器，点右上角的波形按钮，选择「导入模型」。
@@ -46,7 +78,7 @@ TransWithKikoFlu 基于 KikoFlu 3.8.2，是非官方分支。第一次使用推�
 
 如果你已经有旧版的 `ChickenRice-Part1.zip` 和 `ChickenRice-Part2.zip`，可以直接导入这两份 ZIP，同时选中或分两次导入都可以，无需再下载 BIN。使用 LiveContainer 时，如果选完文件点「打开」没有反应，可以开启「修复文件导入」后重试。
 
-## 第四步　看字幕或导出 LRC
+### 第四步　看字幕或导出 LRC
 
 - **想边听边看**，点「边听边译」。播放器会暂停，优先翻译当前位置附近的对白，准备好后自动播放。转译面板和播放器都会显示当前这句字幕，点封面可展开字幕列表。拖动进度条后，应用会先处理完手头的片段，再优先翻译新位置，最后补齐前面的内容。
 - **想直接拿到字幕文件**，点「整轨转译并保存 LRC」。完成后，应用会把字幕保存到「字幕库」。在转译面板点「分享 LRC」，再选「存储到文件」，就能把 `.lrc` 保存到指定文件夹。
@@ -68,6 +100,8 @@ TransWithKikoFlu 基于 KikoFlu 3.8.2，是非官方分支。第一次使用推�
 海南鸡模型沿用原作者标注的 Apache 2.0 许可。模型和应用分开发布，更新应用时通常无需重新下载模型。[模型发布页](https://github.com/XXXunlan/TransWithKikoFlu/releases/tag/model-chickenrice-v2-q5-0)提供校验值、作者署名和许可全文。页面上的 Pre-release 标记用于让 GitHub 的 Latest 始终指向应用安装包。
 
 ## 开发者说明
+
+[模块结构与同步上游指南](docs/upstream.md)介绍了播放器如何接入转译模块，以及合并 KikoFlu 更新前如何检查冲突。
 
 <details>
 <summary>构建 iOS 应用</summary>

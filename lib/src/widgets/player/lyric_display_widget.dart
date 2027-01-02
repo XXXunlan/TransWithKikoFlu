@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/lyric.dart';
-import '../../rice/timeline.dart';
+import '../../rice/feature.dart';
 import '../../providers/audio_provider.dart';
-import '../../providers/lyric_provider.dart';
 import '../../providers/player_lyric_style_provider.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -16,7 +15,7 @@ class LyricDisplay extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentLyric = ref.watch(currentLyricTextProvider);
+    final currentLyric = ref.watch(playbackLyricTextProvider);
     final lyricState = ref.watch(playbackLyricsProvider);
     final lyricSettings = ref.watch(playerLyricSettingsProvider);
 
@@ -258,8 +257,8 @@ class _FullLyricDisplayState extends ConsumerState<FullLyricDisplay> {
         // 使用显示用歌词（翻译后 > 原文）
         final displayLyrics = lyricState.displayLyrics;
         final displayPosition = widget.seekingPosition ?? pos;
-        final currentIndex = lyricState.isLiveTranslation
-            ? RiceTimeline.activeIndex(displayLyrics, displayPosition)
+        final currentIndex = lyricState is LiveLyrics
+            ? lyricState.indexAt(displayPosition)
             : _getCurrentLyricIndex(displayPosition, displayLyrics);
         if (currentIndex < 0) _currentLyricIndex = null;
 
