@@ -16,9 +16,9 @@
 </div>
 
 <div align="center">
-  <img src="screenshots/8.png" width="900" alt="上游 KikoFlu 的播放器、作品搜索、作品详情和缓存管理界面">
+  <a href="screenshots/iphone-preview.webp"><img src="screenshots/iphone-preview.webp" width="900" alt="TransWithKikoFlu 在 iPhone 上的实机截图，从左到右依次为作品搜索、播放器、离线转译、边听边译和展开的同步字幕"></a>
   <br>
-  <sub>上游 KikoFlu 的播放器与作品浏览界面 · <a href="#转译界面">查看本分支新增的转译面板</a></sub>
+  <sub>iPhone 实机截图 · <a href="screenshots/iphone-preview.webp">查看大图</a> · <a href="#转译界面">查看转译面板</a></sub>
 </div>
 
 ## 🎧 本分支新增的功能
